@@ -1,6 +1,11 @@
 package nocloud
 
 import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -28,5 +33,68 @@ func TestDocuments(t *testing.T) {
 	var parsed networkConfig
 	if e != nil || yaml.Unmarshal(raw, &parsed) != nil || parsed.Version != 2 || parsed.Ethernets["nic0"].Addresses[0] != "192.168.100.11/24" {
 		t.Fatal(string(raw), e)
+	}
+}
+
+func TestUserPackages(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		packages []string
+	}{
+		{"nil", nil},
+		{"empty", []string{}},
+		{"populated", []string{"bind9", "bind9-utils"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			keys := []string{"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBsDLrMcrdWHvMCmGHAUI0E/7YzxG7p2Z46ZAIjxJX6D operator"}
+			cfg := d.Cloud{Username: "operator", Timezone: "Asia/Tokyo", DisableRoot: true, SudoNopasswd: true, PackageUpdate: true, Packages: tc.packages}
+			raw, err := User(d.Instance{Hostname: "dns01", CloudConfig: cfg}, keys)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.HasPrefix(string(raw), "#cloud-config\n") {
+				t.Fatal("missing cloud-config header")
+			}
+			var fields map[string]yaml.Node
+			if err := yaml.Unmarshal(raw, &fields); err != nil {
+				t.Fatal(err)
+			}
+			packages, present := fields["packages"]
+			if present != (len(tc.packages) > 0) {
+				t.Fatalf("unexpected packages key presence: %t", present)
+			}
+			if present {
+				var names []string
+				if err := packages.Decode(&names); err != nil {
+					t.Fatal(err)
+				}
+				if !slices.Equal(names, tc.packages) {
+					t.Fatalf("packages = %q, want %q", names, tc.packages)
+				}
+			}
+
+			var doc cloud
+			if err := yaml.Unmarshal(raw, &doc); err != nil {
+				t.Fatal(err)
+			}
+			wantUser := user{Name: "operator", Groups: []string{"sudo"}, Shell: "/bin/bash", Sudo: "ALL=(ALL) NOPASSWD:ALL", Keys: keys}
+			if doc.Hostname != "dns01" || doc.Timezone != cfg.Timezone || !doc.DisableRoot || !doc.PackageUpdate || doc.SSHPwauth || !reflect.DeepEqual(doc.Users, []user{wantUser}) {
+				t.Fatalf("unexpected user-data: %s", raw)
+			}
+
+			t.Run("schema", func(t *testing.T) {
+				cli, err := exec.LookPath("cloud-init")
+				if err != nil {
+					t.Skip("cloud-init CLI unavailable")
+				}
+				path := filepath.Join(t.TempDir(), "user-data")
+				if err := os.WriteFile(path, raw, 0600); err != nil {
+					t.Fatal(err)
+				}
+				if out, err := exec.Command(cli, "schema", "--config-file", path).CombinedOutput(); err != nil {
+					t.Fatalf("cloud-init schema: %v\n%s", err, out)
+				}
+			})
+		})
 	}
 }

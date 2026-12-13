@@ -31,7 +31,7 @@ type cloud struct {
 	SSHPwauth     bool     `yaml:"ssh_pwauth"`
 	DisableRoot   bool     `yaml:"disable_root"`
 	PackageUpdate bool     `yaml:"package_update"`
-	Packages      []string `yaml:"packages"`
+	Packages      []string `yaml:"packages,omitempty"`
 }
 
 func User(v d.Instance, keys []string) ([]byte, error) {
