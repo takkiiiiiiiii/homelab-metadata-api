@@ -20,7 +20,8 @@ func (e IPConflict) Error() string { return "IP address is already allocated" }
 type InstanceRepository interface {
 	Instances(context.Context) ([]Instance, error)
 	Instance(context.Context, string) (Instance, error)
-	Put(context.Context, Instance) (bool, error)
+	// Put validates the locked target network before writing the instance in the same transaction.
+	Put(context.Context, Instance, func(Network) error) (bool, error)
 	DeleteInstance(context.Context, string) error
 }
 

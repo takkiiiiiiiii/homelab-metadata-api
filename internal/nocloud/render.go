@@ -66,19 +66,14 @@ type networkConfig struct {
 	Ethernets map[string]ethernet
 }
 
-func Network(nics []d.NIC, networks map[uint64]d.Network) ([]byte, error) {
-	out := networkConfig{2, map[string]ethernet{}}
-	for _, n := range nics {
-		network := networks[n.NetworkID]
-		prefix, e := netip.ParsePrefix(network.CIDR)
-		if e != nil {
-			return nil, e
-		}
-		eth := ethernet{Match: match{n.MACAddress}, Routes: []route{{"default", network.Gateway}}, Nameservers: dns{network.Nameservers}}
-		for _, a := range n.IPAddresses {
-			eth.Addresses = append(eth.Addresses, a+"/"+strconv.Itoa(prefix.Bits()))
-		}
-		out.Ethernets[n.Name] = eth
+func Network(nic d.NIC, network d.Network) ([]byte, error) {
+	prefix, err := netip.ParsePrefix(network.CIDR)
+	if err != nil {
+		return nil, err
 	}
-	return yaml.Marshal(out)
+	eth := ethernet{Match: match{nic.MACAddress}, Routes: []route{{"default", network.Gateway}}, Nameservers: dns{network.Nameservers}}
+	for _, ip := range nic.IPAddresses {
+		eth.Addresses = append(eth.Addresses, ip+"/"+strconv.Itoa(prefix.Bits()))
+	}
+	return yaml.Marshal(networkConfig{Version: 2, Ethernets: map[string]ethernet{nic.Name: eth}})
 }

@@ -133,13 +133,6 @@ func (s *Service) Put(c context.Context, v d.Instance, token string) (d.Instance
 	if _, e = s.hosts.Hypervisor(c, v.HypervisorID); e != nil {
 		return v, false, e
 	}
-	network, e := s.networks.Network(c, n.NetworkID)
-	if e != nil {
-		return v, false, e
-	}
-	if e = s.validateIPs(network, n.IPAddresses); e != nil {
-		return v, false, e
-	}
 	slices.Sort(v.SSHKeyIDs)
 	for i, id := range v.SSHKeyIDs {
 		if id == 0 || i > 0 && id == v.SSHKeyIDs[i-1] {
@@ -149,7 +142,9 @@ func (s *Service) Put(c context.Context, v d.Instance, token string) (d.Instance
 			return v, false, e
 		}
 	}
-	created, e := s.instances.Put(c, v)
+	created, e := s.instances.Put(c, v, func(locked d.Network) error {
+		return s.validateIPs(locked, n.IPAddresses)
+	})
 	return v, created, e
 }
 

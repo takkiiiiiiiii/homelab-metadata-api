@@ -588,6 +588,18 @@ paths:
               schema:
                 type: string
                 const: no-store
+        '422':
+          description: 保存済みNIC数が1以外のためnetwork-configを生成できない
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: 'Invalid network configuration: exactly one NIC is required'
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
         '500':
           description: 内部エラー
           content:
@@ -772,13 +784,19 @@ components:
             type: string
             format: ipv4
           uniqueItems: true
-          minItems: 1
           description: 所属サブネット内の割り当て可能なIPv4。Gateway、ネットワーク・ブロードキャスト、DHCP、設定予約範囲を除く。
       required:
       - name
       - network_id
       - mac_address
       - ip_addresses
+    PutNIC:
+      allOf:
+      - "$ref": "#/components/schemas/NIC"
+      - type: object
+        properties:
+          ip_addresses:
+            minItems: 1
     Cloud:
       type: object
       additionalProperties: false
@@ -850,8 +868,6 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/NIC"
-          minItems: 1
-          maxItems: 1
         ssh_key_ids:
           type: array
           items:
@@ -911,7 +927,7 @@ components:
         network_interfaces:
           type: array
           items:
-            "$ref": "#/components/schemas/NIC"
+            "$ref": "#/components/schemas/PutNIC"
           minItems: 1
           maxItems: 1
         ssh_key_ids:

@@ -41,15 +41,15 @@ func (s *Service) Metadata(c context.Context, raw, token, file string) ([]byte, 
 		}
 		return nocloud.User(v, keys)
 	case "network-config":
-		networks := map[uint64]d.Network{}
-		for _, n := range v.NetworkInterfaces {
-			net, e := s.networks.Network(c, n.NetworkID)
-			if e != nil {
-				return nil, e
-			}
-			networks[n.NetworkID] = net
+		if len(v.NetworkInterfaces) != 1 {
+			return nil, d.ErrNetwork
 		}
-		return nocloud.Network(v.NetworkInterfaces, networks)
+		nic := v.NetworkInterfaces[0]
+		network, err := s.networks.Network(c, nic.NetworkID)
+		if err != nil {
+			return nil, err
+		}
+		return nocloud.Network(nic, network)
 	default:
 		return nil, d.ErrMissing
 	}

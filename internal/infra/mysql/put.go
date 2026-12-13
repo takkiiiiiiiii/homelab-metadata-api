@@ -14,7 +14,7 @@ import (
 
 // The hypervisor row serializes creates on the same host, including first PUTs
 // for which there is no instance row to lock yet.
-func (s *Store) Put(c context.Context, v d.Instance) (bool, error) {
+func (s *Store) Put(c context.Context, v d.Instance, validateNetwork func(d.Network) error) (bool, error) {
 	tx, e := s.db.BeginTx(c, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
 	if e != nil {
 		return false, classify(e)
@@ -23,6 +23,14 @@ func (s *Store) Put(c context.Context, v d.Instance) (bool, error) {
 	var locked uint64
 	if e = tx.QueryRowContext(c, "SELECT id FROM hypervisors WHERE id=? FOR UPDATE", v.HypervisorID).Scan(&locked); e != nil {
 		return false, classify(e)
+	}
+	// All PUTs lock the target hypervisor, target network, then instance.
+	target, e := scanNetwork(tx.QueryRowContext(c, network+" WHERE id=? FOR UPDATE", v.NetworkInterfaces[0].NetworkID))
+	if e != nil {
+		return false, classify(e)
+	}
+	if e := validateNetwork(target); e != nil {
+		return false, e
 	}
 	var id string
 	e = tx.QueryRowContext(c, "SELECT id FROM instances WHERE id=? FOR UPDATE", v.ID).Scan(&id)

@@ -42,7 +42,14 @@ func (f *fakeStore) Network(context.Context, uint64) (d.Network, error) {
 	return d.Network{CIDR: "192.168.100.0/24", Gateway: "192.168.100.1"}, nil
 }
 
-func (f *fakeStore) Put(_ context.Context, v d.Instance) (bool, error) {
+func (f *fakeStore) Put(ctx context.Context, v d.Instance, validate func(d.Network) error) (bool, error) {
+	network, err := f.Network(ctx, v.NetworkInterfaces[0].NetworkID)
+	if err != nil {
+		return false, err
+	}
+	if err := validate(network); err != nil {
+		return false, err
+	}
 	created := f.saved.ID == ""
 	f.saved = v
 	return created, nil

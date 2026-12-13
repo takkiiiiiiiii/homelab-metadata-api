@@ -171,6 +171,8 @@ func Router(s *usecase.Service, token string, ping Ping, log *slog.Logger) http.
 		data, e := s.Metadata(r.Context(), r.PathValue("id"), r.PathValue("token"), r.PathValue("file"))
 		if e != nil {
 			switch {
+			case errors.Is(e, d.ErrNetwork):
+				plain(w, 422, "Invalid network configuration: exactly one NIC is required\n")
 			case errors.Is(e, d.ErrMissing):
 				plain(w, 404, "Not found\n")
 			case errors.Is(e, d.ErrUnavailable):

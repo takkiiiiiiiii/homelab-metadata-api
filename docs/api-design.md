@@ -32,3 +32,7 @@ SMBIOSのserialに `ds=nocloud;s=http://192.168.100.15:8080/nocloud/<uuid>/<toke
 ```sh
 curl -fsS -X DELETE -H "Authorization: Bearer $MANAGEMENT_API_TOKEN" "$base/api/v1/instances/$id"
 ```
+
+## 保存済みNICの扱い
+
+管理APIのGET（一覧・単体）は保存済みの全NICを返す。PUTはNICをちょうど1件指定し、0件または複数件では400となる。認証済みのNoCloud `network-config` はNICが1件のときに生成する。0件または複数件ではHTTP 422、text/plain、Cache-Control: no-storeでエラーを返す。運用者は管理APIのGETでNICを確認し、MVPで配信する場合は正しい1件を選んでPUTする。ほかのSeedファイルの取得にはこの件数制約は適用されない。
