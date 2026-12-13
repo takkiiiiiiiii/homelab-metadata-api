@@ -24,14 +24,22 @@ type user struct {
 	Keys   []string `yaml:"ssh_authorized_keys"`
 }
 
+type writeFile struct {
+	Path        string `yaml:"path"`
+	Owner       string `yaml:"owner"`
+	Permissions string `yaml:"permissions"`
+	Content     string `yaml:"content"`
+}
+
 type cloud struct {
-	Hostname      string   `yaml:"hostname"`
-	Timezone      string   `yaml:"timezone"`
-	Users         []user   `yaml:"users"`
-	SSHPwauth     bool     `yaml:"ssh_pwauth"`
-	DisableRoot   bool     `yaml:"disable_root"`
-	PackageUpdate bool     `yaml:"package_update"`
-	Packages      []string `yaml:"packages,omitempty"`
+	Hostname      string      `yaml:"hostname"`
+	Timezone      string      `yaml:"timezone"`
+	Users         []user      `yaml:"users"`
+	SSHPwauth     bool        `yaml:"ssh_pwauth"`
+	DisableRoot   bool        `yaml:"disable_root"`
+	PackageUpdate bool        `yaml:"package_update"`
+	Packages      []string    `yaml:"packages,omitempty"`
+	WriteFiles    []writeFile `yaml:"write_files"`
 }
 
 func User(v d.Instance, keys []string) ([]byte, error) {
@@ -40,7 +48,21 @@ func User(v d.Instance, keys []string) ([]byte, error) {
 	if c.SudoNopasswd {
 		u.Sudo = "ALL=(ALL) NOPASSWD:ALL"
 	}
-	data, e := yaml.Marshal(cloud{v.Hostname, c.Timezone, []user{u}, c.SSHPwauth, c.DisableRoot, c.PackageUpdate, c.Packages})
+	data, e := yaml.Marshal(cloud{
+		Hostname:      v.Hostname,
+		Timezone:      c.Timezone,
+		Users:         []user{u},
+		SSHPwauth:     c.SSHPwauth,
+		DisableRoot:   c.DisableRoot,
+		PackageUpdate: c.PackageUpdate,
+		Packages:      c.Packages,
+		WriteFiles: []writeFile{{
+			Path:        "/etc/cloud/cloud.cfg.d/99-homelab-cache.cfg",
+			Owner:       "root:root",
+			Permissions: "0644",
+			Content:     "manual_cache_clean: true\n",
+		}},
+	})
 	if e != nil {
 		return nil, e
 	}

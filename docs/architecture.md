@@ -15,3 +15,9 @@ NoCloudがDHCPで到達できる信頼済みLANを前提とする。HTTPではSe
 sudo_nopasswd=falseではsudoグループのパスワード認証に従う。MVPではOSパスワードの設定を提供しないため、パスワード未設定ユーザーは通常sudoを利用できない。ssh_pwauth=trueだけではパスワードは設定されない。
 
 Pi 4の暫定目標は100 VM、同時10要求、p95 200ms以内、ホスト全体のメモリ使用率80%未満。実機で一覧・PUT・4種のSeed取得それぞれを計測する。
+
+## 構築済みVMの再起動とディスク複製
+
+初回起動ではMetadata ServerからSeedを取得し、user-dataの `write_files` でゲストの `/etc/cloud/cloud.cfg.d/99-homelab-cache.cfg` に `manual_cache_clean: true` を設定する。次回以降の起動ではcloud-initが保存済みのインスタンス情報を信頼する。Metadata Server停止中の再起動でも同じVMとして扱い、固定IPやSSHホスト鍵を維持するための設定である。
+
+構築済みディスクを別VMに複製する際は、複製用に用意したテンプレートで `sudo cloud-init clean` を実行し、そのままシャットダウンしてイメージを取得する。複製先には新しいインスタンスのSeed URLを指定し、Metadata Serverに到達できる状態で初回起動する。キャッシュを残すと元VMの再起動として扱われ、複製先の初期設定やSSHホスト鍵の再生成がスキップされる。[cloud-initの初回起動判定とキャッシュ初期化](https://docs.cloud-init.io/en/latest/explanation/first_boot.html)

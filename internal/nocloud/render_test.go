@@ -98,3 +98,26 @@ func TestUserPackages(t *testing.T) {
 		})
 	}
 }
+
+func TestUserWritesCacheConfig(t *testing.T) {
+	raw, err := User(d.Instance{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Decode scalar types as well as values: cloud-init expects a quoted mode.
+	var doc struct {
+		Files []map[string]any `yaml:"write_files"`
+	}
+	if err := yaml.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]any{
+		"path":        "/etc/cloud/cloud.cfg.d/99-homelab-cache.cfg",
+		"owner":       "root:root",
+		"permissions": "0644",
+		"content":     "manual_cache_clean: true\n",
+	}
+	if !reflect.DeepEqual(doc.Files, []map[string]any{want}) {
+		t.Fatalf("write_files = %#v, want [%#v]", doc.Files, want)
+	}
+}
