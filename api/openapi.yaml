@@ -1,0 +1,1039 @@
+---
+openapi: 3.1.0
+info:
+  title: metadata-server
+  version: 1.0.0
+paths:
+  "/api/v1/instances":
+    get:
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Instance"
+        '401':
+          "$ref": "#/components/responses/Error401"
+        '500':
+          "$ref": "#/components/responses/Error500"
+        '503':
+          "$ref": "#/components/responses/Error503"
+      summary: GET /api/v1/instances
+  "/api/v1/instances/{id}":
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Instance"
+        '400':
+          "$ref": "#/components/responses/Error400"
+        '401':
+          "$ref": "#/components/responses/Error401"
+        '404':
+          "$ref": "#/components/responses/Error404"
+        '500':
+          "$ref": "#/components/responses/Error500"
+        '503':
+          "$ref": "#/components/responses/Error503"
+      summary: GET /api/v1/instances/{id}
+    delete:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: 削除成功
+        '400':
+          "$ref": "#/components/responses/Error400"
+        '401':
+          "$ref": "#/components/responses/Error401"
+        '404':
+          "$ref": "#/components/responses/Error404"
+        '500':
+          "$ref": "#/components/responses/Error500"
+        '503':
+          "$ref": "#/components/responses/Error503"
+      summary: DELETE /api/v1/instances/{id}
+    put:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - bearer: []
+      responses:
+        '201':
+          description: 作成成功
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Instance"
+        '200':
+          description: 取得または更新成功
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Instance"
+        '400':
+          "$ref": "#/components/responses/Error400"
+        '401':
+          "$ref": "#/components/responses/Error401"
+        '404':
+          "$ref": "#/components/responses/Error404"
+        '409':
+          "$ref": "#/components/responses/Error409"
+        '413':
+          "$ref": "#/components/responses/Error413"
+        '415':
+          "$ref": "#/components/responses/Error415"
+        '422':
+          "$ref": "#/components/responses/Error422"
+        '500':
+          "$ref": "#/components/responses/Error500"
+        '503':
+          "$ref": "#/components/responses/Error503"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/PutInstance"
+      summary: PUT /api/v1/instances/{id}
+  "/api/v1/hypervisors":
+    get:
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Hypervisor"
+        '401':
+          "$ref": "#/components/responses/Error401"
+        '500':
+          "$ref": "#/components/responses/Error500"
+        '503':
+          "$ref": "#/components/responses/Error503"
+      summary: GET /api/v1/hypervisors
+  "/api/v1/hypervisors/{id}":
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Hypervisor"
+        '400':
+          "$ref": "#/components/responses/Error400"
+        '401':
+          "$ref": "#/components/responses/Error401"
+        '404':
+          "$ref": "#/components/responses/Error404"
+        '500':
+          "$ref": "#/components/responses/Error500"
+        '503':
+          "$ref": "#/components/responses/Error503"
+      summary: GET /api/v1/hypervisors/{id}
+  "/api/v1/networks":
+    get:
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Network"
+        '401':
+          "$ref": "#/components/responses/Error401"
+        '500':
+          "$ref": "#/components/responses/Error500"
+        '503':
+          "$ref": "#/components/responses/Error503"
+      summary: GET /api/v1/networks
+  "/api/v1/networks/{id}":
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Network"
+        '400':
+          "$ref": "#/components/responses/Error400"
+        '401':
+          "$ref": "#/components/responses/Error401"
+        '404':
+          "$ref": "#/components/responses/Error404"
+        '500':
+          "$ref": "#/components/responses/Error500"
+        '503':
+          "$ref": "#/components/responses/Error503"
+      summary: GET /api/v1/networks/{id}
+  "/api/v1/ssh-keys":
+    get:
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/SSHKey"
+        '401':
+          "$ref": "#/components/responses/Error401"
+        '500':
+          "$ref": "#/components/responses/Error500"
+        '503':
+          "$ref": "#/components/responses/Error503"
+      summary: GET /api/v1/ssh-keys
+    post:
+      security:
+      - bearer: []
+      responses:
+        '201':
+          description: 作成成功
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SSHKey"
+        '400':
+          "$ref": "#/components/responses/Error400"
+        '401':
+          "$ref": "#/components/responses/Error401"
+        '409':
+          "$ref": "#/components/responses/Error409"
+        '413':
+          "$ref": "#/components/responses/Error413"
+        '415':
+          "$ref": "#/components/responses/Error415"
+        '500':
+          "$ref": "#/components/responses/Error500"
+        '503':
+          "$ref": "#/components/responses/Error503"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/KeyInput"
+      summary: POST /api/v1/ssh-keys
+  "/api/v1/ssh-keys/{id}":
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SSHKey"
+        '400':
+          "$ref": "#/components/responses/Error400"
+        '401':
+          "$ref": "#/components/responses/Error401"
+        '404':
+          "$ref": "#/components/responses/Error404"
+        '500':
+          "$ref": "#/components/responses/Error500"
+        '503':
+          "$ref": "#/components/responses/Error503"
+      summary: GET /api/v1/ssh-keys/{id}
+    delete:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: 削除成功
+        '400':
+          "$ref": "#/components/responses/Error400"
+        '401':
+          "$ref": "#/components/responses/Error401"
+        '404':
+          "$ref": "#/components/responses/Error404"
+        '409':
+          "$ref": "#/components/responses/Error409"
+        '500':
+          "$ref": "#/components/responses/Error500"
+        '503':
+          "$ref": "#/components/responses/Error503"
+      summary: DELETE /api/v1/ssh-keys/{id}
+  "/api/v1/networks/{id}/ip-addresses":
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/IP"
+        '400':
+          "$ref": "#/components/responses/Error400"
+        '401':
+          "$ref": "#/components/responses/Error401"
+        '404':
+          "$ref": "#/components/responses/Error404"
+        '500':
+          "$ref": "#/components/responses/Error500"
+        '503':
+          "$ref": "#/components/responses/Error503"
+      summary: GET /api/v1/networks/{id}/ip-addresses
+  "/nocloud/{id}/{token}/meta-data":
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          writeOnly: true
+      security: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '404':
+          description: 対象が存在しない、またはSeed認証失敗
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '500':
+          description: 内部エラー
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '503':
+          description: データベースが利用不可
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+      summary: GET /nocloud/{id}/{token}/meta-data
+      description: VM固有のSeedトークンをパスに指定。認証失敗は404。
+  "/nocloud/{id}/{token}/user-data":
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          writeOnly: true
+      security: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '404':
+          description: 対象が存在しない、またはSeed認証失敗
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '500':
+          description: 内部エラー
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '503':
+          description: データベースが利用不可
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+      summary: GET /nocloud/{id}/{token}/user-data
+      description: VM固有のSeedトークンをパスに指定。認証失敗は404。
+  "/nocloud/{id}/{token}/vendor-data":
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          writeOnly: true
+      security: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '404':
+          description: 対象が存在しない、またはSeed認証失敗
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '500':
+          description: 内部エラー
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '503':
+          description: データベースが利用不可
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+      summary: GET /nocloud/{id}/{token}/vendor-data
+      description: VM固有のSeedトークンをパスに指定。認証失敗は404。
+  "/nocloud/{id}/{token}/network-config":
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          writeOnly: true
+      security: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '404':
+          description: 対象が存在しない、またはSeed認証失敗
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '500':
+          description: 内部エラー
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+        '503':
+          description: データベースが利用不可
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+      summary: GET /nocloud/{id}/{token}/network-config
+      description: VM固有のSeedトークンをパスに指定。認証失敗は404。
+  "/healthz":
+    get:
+      security: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            text/plain:
+              schema:
+                type: string
+      summary: GET /healthz
+  "/readyz":
+    get:
+      security: []
+      responses:
+        '200':
+          description: 取得または更新成功
+          content:
+            text/plain:
+              schema:
+                type: string
+        '503':
+          description: データベースが利用不可
+          content:
+            text/plain:
+              schema:
+                type: string
+      summary: GET /readyz
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  schemas:
+    Hypervisor:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 18446744073709551615
+        name:
+          type: string
+        management_ip:
+          type: string
+        description:
+          anyOf:
+          - type: string
+            maxLength: 255
+          - type: 'null'
+      required:
+      - id
+      - name
+      - management_ip
+    Network:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 18446744073709551615
+        name:
+          type: string
+        cidr:
+          type: string
+        gateway:
+          type: string
+        nameservers:
+          type: array
+          items:
+            type: string
+        dhcp_start:
+          anyOf:
+          - type: string
+          - type: 'null'
+        dhcp_end:
+          anyOf:
+          - type: string
+          - type: 'null'
+        description:
+          anyOf:
+          - type: string
+            maxLength: 255
+          - type: 'null'
+      required:
+      - id
+      - name
+      - cidr
+      - gateway
+      - nameservers
+    IP:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 18446744073709551615
+        network_id:
+          type: integer
+          minimum: 1
+          maximum: 18446744073709551615
+        interface_id:
+          anyOf:
+          - type: integer
+            minimum: 1
+            maximum: 18446744073709551615
+          - type: 'null'
+        ip_address:
+          type: string
+        description:
+          anyOf:
+          - type: string
+            maxLength: 255
+          - type: 'null'
+      required:
+      - id
+      - network_id
+      - ip_address
+    SSHKey:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 18446744073709551615
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        public_key:
+          type: string
+          description: OpenSSH公開鍵1行。鍵オプションおよび秘密鍵は使用不可。
+      required:
+      - id
+      - name
+      - public_key
+    NIC:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          pattern: "^[A-Za-z0-9_-]{1,32}$"
+        network_id:
+          type: integer
+          minimum: 1
+          maximum: 18446744073709551615
+        mac_address:
+          type: string
+          description: 6オクテットのMACアドレス。応答は小文字コロン区切り。
+        ip_addresses:
+          type: array
+          items:
+            type: string
+            format: ipv4
+          uniqueItems: true
+          minItems: 1
+          description: 所属サブネット内の割り当て可能なIPv4。Gateway、ネットワーク・ブロードキャスト、DHCP、設定予約範囲を除く。
+      required:
+      - name
+      - network_id
+      - mac_address
+      - ip_addresses
+    Cloud:
+      type: object
+      additionalProperties: false
+      properties:
+        username:
+          type: string
+          pattern: "^[a-z_][a-z0-9_-]{0,31}$"
+          not:
+            const: root
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: 有効なIANAタイムゾーンまたはUTC。Localは使用不可。
+        ssh_pwauth:
+          type: boolean
+        disable_root:
+          type: boolean
+        sudo_nopasswd:
+          type: boolean
+        package_update:
+          type: boolean
+        packages:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        vendor_data:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: UTF-8で最大65535バイト。nullは空のvendor-dataを配信。
+      required:
+      - username
+      - timezone
+      - ssh_pwauth
+      - disable_root
+      - sudo_nopasswd
+      - package_update
+      - packages
+    Instance:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        hostname:
+          type: string
+          pattern: "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+        hypervisor_id:
+          type: integer
+          minimum: 1
+          maximum: 18446744073709551615
+        role:
+          type: string
+          minLength: 1
+          maxLength: 63
+        environment:
+          type: string
+          minLength: 1
+          maxLength: 32
+        description:
+          anyOf:
+          - type: string
+            maxLength: 255
+          - type: 'null'
+        network_interfaces:
+          type: array
+          items:
+            "$ref": "#/components/schemas/NIC"
+          minItems: 1
+          maxItems: 1
+        ssh_key_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+            maximum: 18446744073709551615
+          uniqueItems: true
+        cloud_config:
+          "$ref": "#/components/schemas/Cloud"
+      required:
+      - id
+      - hostname
+      - hypervisor_id
+      - role
+      - environment
+      - network_interfaces
+      - ssh_key_ids
+      - cloud_config
+    KeyInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        public_key:
+          type: string
+          description: OpenSSH公開鍵1行。鍵オプションおよび秘密鍵は使用不可。
+      required:
+      - name
+      - public_key
+    PutInstance:
+      type: object
+      additionalProperties: false
+      properties:
+        hostname:
+          type: string
+          pattern: "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+        hypervisor_id:
+          type: integer
+          minimum: 1
+          maximum: 18446744073709551615
+        role:
+          type: string
+          minLength: 1
+          maxLength: 63
+        environment:
+          type: string
+          minLength: 1
+          maxLength: 32
+        description:
+          anyOf:
+          - type: string
+            maxLength: 255
+          - type: 'null'
+        network_interfaces:
+          type: array
+          items:
+            "$ref": "#/components/schemas/NIC"
+          minItems: 1
+          maxItems: 1
+        ssh_key_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+            maximum: 18446744073709551615
+          uniqueItems: true
+        cloud_config:
+          "$ref": "#/components/schemas/Cloud"
+        metadata_token:
+          type: string
+          pattern: "^[A-Za-z0-9_-]{32,128}$"
+          writeOnly: true
+          description: クライアントが暗号学的乱数から生成するURL-safeトークン。推奨32バイト乱数のhex表現。
+      required:
+      - hostname
+      - hypervisor_id
+      - role
+      - environment
+      - network_interfaces
+      - ssh_key_ids
+      - cloud_config
+      - metadata_token
+      example:
+        hostname: dns01
+        hypervisor_id: 1
+        role: dns
+        environment: home
+        metadata_token: replace_with_32_random_bytes_base64url
+        network_interfaces:
+        - name: nic0
+          network_id: 1
+          mac_address: "52:54:00:00:01:01"
+          ip_addresses:
+          - 192.168.100.11
+        ssh_key_ids: []
+        cloud_config:
+          username: yudai
+          timezone: Asia/Tokyo
+          ssh_pwauth: false
+          disable_root: true
+          sudo_nopasswd: true
+          package_update: true
+          packages:
+          - bind9
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+      example:
+        error:
+          code: IP_ADDRESS_CONFLICT
+          message: IP address is already allocated
+          details:
+            ip_address: 192.168.100.15
+  responses:
+    Error401:
+      description: 管理トークンの認証失敗
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
+    Error500:
+      description: 内部エラー
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
+    Error503:
+      description: データベースが利用不可
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
+    Error400:
+      description: リクエスト形式が不正
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
+    Error404:
+      description: 対象が存在しない、またはSeed認証失敗
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
+    Error409:
+      description: 一意制約、予約IPまたは参照制約との競合
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
+    Error413:
+      description: リクエストが1 MiBを超過
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
+    Error415:
+      description: Content-Typeがapplication/json以外
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
+    Error422:
+      description: ネットワーク設定の不整合
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"

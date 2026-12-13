@@ -1,0 +1,13 @@
+.PHONY: build fmt vet test race run
+build:
+	go build -o bin/metadata-server ./cmd/server
+fmt:
+	go fmt ./...
+vet:
+	go vet ./...
+test:
+	go test ./...
+race:
+	go test -race ./...
+run:
+	go run ./cmd/server

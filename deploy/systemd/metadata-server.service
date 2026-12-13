@@ -1,0 +1,18 @@
+[Unit]
+Description=Homelab Metadata Server
+After=network.target mysql.service
+
+[Service]
+DynamicUser=yes
+EnvironmentFile=/etc/metadata-server.env
+ExecStart=/usr/local/bin/metadata-server
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

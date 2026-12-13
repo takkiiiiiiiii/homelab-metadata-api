@@ -1,0 +1,46 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: metadata_test
+          MYSQL_USER: metadata_test
+          MYSQL_PASSWORD: ci-test-only
+          MYSQL_ROOT_PASSWORD: ci-root-only
+          MYSQL_ROOT_HOST: "%"
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=5s --health-retries=24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: テストDBの構築
+        env:
+          PORT: ${{ job.services.mysql.ports[3306] }}
+          MYSQL_PWD: ci-root-only
+        run: |
+          go install -tags mysql github.com/golang-migrate/migrate/v4/cmd/migrate@v4.19.0
+          migrate -path db/migrations -database "mysql://root:ci-root-only@tcp(127.0.0.1:${PORT})/metadata_test" up
+          mysql --protocol=TCP -h 127.0.0.1 -P "$PORT" -u root metadata_test < db/seeds/seed_home_lab.sql
+          mysql --protocol=TCP -h 127.0.0.1 -P "$PORT" -u root -e "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'metadata_test'@'%'; GRANT SELECT, INSERT, UPDATE, DELETE ON metadata_test.* TO 'metadata_test'@'%'"
+      - name: 検査・テスト・ビルド
+        env:
+          METADATA_TEST_PORT: ${{ job.services.mysql.ports[3306] }}
+          METADATA_TEST_PASSWORD: ci-test-only
+        run: |
+          test -z "$(gofmt -l cmd internal tests)"
+          go vet ./...
+          go test ./...
+          go test -race ./...
+          go build ./cmd/server
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o bin/metadata-server-linux-arm64 ./cmd/server

@@ -1,0 +1,15 @@
+# アーキテクチャと運用境界
+
+cmd/server が設定、database/sql、Repository、Usecase、HTTPハンドラの順に組み立てる。Controller はJSON・パスパラメータをDTOから変換し、Usecaseはドメインの4つのRepositoryインターフェイスを使用する。MySQL実装はこれらを1つの接続プールで提供する。NoCloudレンダラーは取得済みEntityを受け取り、yaml.v3でエンコードする。
+
+PUTは全置換。Usecaseで単一NIC、IPv4の所属・予約範囲、参照先、鍵と設定を検証する。RepositoryはREAD COMMITTEDの単一トランザクション内で配置先ホストと既存VMをロックする。同じ物理ホストへの登録が直列化されるため、未登録UUIDの同時PUTにも対応できる。異なるホスト間のIP・MAC競合を含む最終判定はDB制約で行う。NICのネットワーク変更時は旧割り当てを先に解除し、保持できるNIC、IP、関連鍵の行IDやタイムスタンプを維持する。エラー時は全体をロールバックする。GETはREPEATABLE READで集約を読む。VM一覧も同じスナップショットを使う。現段階では一覧の関連読み込み回数がVM数に比例する。
+
+管理トークンとSeedトークンは用途別に生成する。HTTPの既定バインドはループバック。Caddy例ではLANにSeedだけを公開し、アクセスログを有効化せずHTTPエラーログからのURI流出も抑止する。この除外設定は専用Caddy用であり、同居サイトのエラーログにも影響する。アプリログには静的な経路パターン、リクエストID、処理時間、ステータスを記録する。
+
+Seed URLはlibvirt XML、ゲストのSMBIOS、Terraform state・plan、CIの出力に残り得る。state保管先の暗号化、アクセス権制限、バックアップ管理を行い、シェルトレースやプロキシでのURI記録を避ける。漏えい時は新しい乱数でPUTしたうえで起動側のURLを更新する。Terraformのsensitive指定後もstate/planの保管が必要になる。[Terraformの機密データ管理](https://developer.hashicorp.com/terraform/language/manage-sensitive-data)
+
+NoCloudがDHCPで到達できる信頼済みLANを前提とする。HTTPではSeed URLと配信内容が平文になる。ゲストにおけるHTTPS・証明書チェーンの信頼設定は実機での検証課題。cloud-initが初回取得に使えるCAを含むイメージで、4ファイルの取得とSSH接続までを確認する。[NoCloud公式仕様](https://docs.cloud-init.io/en/latest/reference/datasources/nocloud.html)
+
+sudo_nopasswd=falseではsudoグループのパスワード認証に従う。MVPではOSパスワードの設定を提供しないため、パスワード未設定ユーザーは通常sudoを利用できない。ssh_pwauth=trueだけではパスワードは設定されない。
+
+Pi 4の暫定目標は100 VM、同時10要求、p95 200ms以内、ホスト全体のメモリ使用率80%未満。実機で一覧・PUT・4種のSeed取得それぞれを計測する。
